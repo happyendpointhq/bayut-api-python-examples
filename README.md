@@ -1,6 +1,6 @@
 Bayut API Python Examples
 
-Python code examples for the [Bayut Property Data API](https://rapidapi.com/happyendpoint/api/bayut14/) - search Dubai and UAE real estate listings, agents, agencies, off-plan projects, and transaction history.
+Python code examples for the [Bayut Property Data API](https://rapidapi.com/happyendpoint/api/uae-real-estate3/) - search Dubai and UAE real estate listings, agents, agencies, off-plan projects, and transaction history.
 
 Built and maintained by [Happy Endpoint](https://happyendpoint.com) - full API docs at [bayutapi.dev](https://bayutapi.dev).
 
@@ -14,7 +14,7 @@ No scraping. No proxies. Just clean JSON responses.
 
 - UAE-wide coverage (Dubai, Abu Dhabi, Sharjah, and more)
 - Sub-400ms response times
-- Available on RapidAPI: [rapidapi.com/happyendpoint/api/bayut14](https://rapidapi.com/happyendpoint/api/bayut14/)
+- Available on RapidAPI: [rapidapi.com/happyendpoint/api/bayut14](https://rapidapi.com/happyendpoint/api/uae-real-estate3/)
 
 ---
 
@@ -23,7 +23,7 @@ No scraping. No proxies. Just clean JSON responses.
 ### 1. Get your API key
 
 Sign up on RapidAPI and subscribe to the Bayut API (free plan available):
-https://rapidapi.com/happyendpoint/api/bayut14/
+https://rapidapi.com/happyendpoint/api/uae-real-estate3/
 
 ### 2. Install dependencies
 
@@ -53,7 +53,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 HEADERS = {
-    "x-rapidapi-host": "bayut14.p.rapidapi.com",
+    "x-rapidapi-host": "uae-real-estate3.p.rapidapi.com",
     "x-rapidapi-key": os.getenv("RAPIDAPI_KEY")
 }
 
@@ -78,7 +78,7 @@ def search_properties(purpose="for-sale", location_id=None, property_type=None,
         params["price_max"] = price_max
 
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/search-property",
+        "https://uae-real-estate3.p.rapidapi.com/search-property",
         params=params,
         headers=HEADERS
     )
@@ -115,7 +115,7 @@ Before searching properties, you need a location ID. Use the autocomplete endpoi
 ```python
 def get_location(query, langs="en"):
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/autocomplete",
+        "https://uae-real-estate3.p.rapidapi.com/autocomplete",
         params={"query": query, "langs": langs},
         headers=HEADERS
     )
@@ -144,7 +144,7 @@ Dubai Marina - ID: 5003 - 12450 listings
 ```python
 def get_property_details(external_id, langs="en"):
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/property-details",
+        "https://uae-real-estate3.p.rapidapi.com/property-details",
         params={"external_id": external_id, "langs": langs},
         headers=HEADERS
     )
@@ -195,7 +195,7 @@ def search_offplan(location_id=None, completion_percentage=None,
         params["price_max"] = price_max
 
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/search-new-projects",
+        "https://uae-real-estate3.p.rapidapi.com/search-new-projects",
         params=params,
         headers=HEADERS
     )
@@ -238,7 +238,7 @@ def get_transactions(purpose="for-sale", location_id=None, time_period="12m",
         params["category_ids"] = category
 
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/transactions",
+        "https://uae-real-estate3.p.rapidapi.com/transactions",
         params=params,
         headers=HEADERS
     )
@@ -263,7 +263,7 @@ print(f"Total transactions: {transactions['total']}")
 ```python
 def search_agents(location_id, purpose="for-sale", category="residential", page=1):
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/agent-search",
+        "https://uae-real-estate3.p.rapidapi.com/agent-search",
         params={
             "location_ids": location_id,
             "purpose": purpose,
@@ -279,7 +279,7 @@ def search_agents(location_id, purpose="for-sale", category="residential", page=
 
 def get_agent_details(agent_id):
     response = requests.get(
-        "https://bayut14.p.rapidapi.com/agent-details",
+        "https://uae-real-estate3.p.rapidapi.com/agent-details",
         params={"agent_id": agent_id, "langs": "en"},
         headers=HEADERS
     )
@@ -524,7 +524,7 @@ def safe_api_call(url, params, headers, max_retries=3):
 
 ## Links
 
-- API on RapidAPI: https://rapidapi.com/happyendpoint/api/bayut14/
+- API on RapidAPI: https://rapidapi.com/happyendpoint/api/uae-real-estate3/
 - Full documentation: https://bayutapi.dev
 - Happy Endpoint website: https://happyendpoint.com
 - Twitter: https://x.com/happyendpointhq
