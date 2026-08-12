@@ -23,8 +23,57 @@ class BayutAPIError(Exception):
     """Raised when the API returns an error that retrying will not fix."""
 
 
+def title_of(obj, lang="en"):
+    """
+    Read a title from either response shape.
+
+    /search-property returns {"title": {"en": "..."}} while /property-details
+    returns {"title": "..."} with translations in title_l1 through title_l14.
+    Handle both so callers do not have to care which endpoint produced the row.
+    """
+    title = obj.get("title")
+    if isinstance(title, dict):
+        return title.get(lang) or next(iter(title.values()), "")
+    return title or ""
+
+
+def amenity_names(details):
+    """
+    Flatten the grouped amenities on a property-details response.
+
+    Amenities arrive as groups ("Health and Fitness") each holding a nested list
+    of the actual amenities ("Gym or Health Club"). Returning the group names
+    alone, which is the obvious mistake, tells you almost nothing.
+    """
+    names = []
+    for group in details.get("amenities") or []:
+        for amenity in group.get("amenities") or []:
+            text = amenity.get("text")
+            if text:
+                names.append(text)
+    return names
+
+
+def location_path(obj, separator=" > "):
+    """
+    Render the location hierarchy as a readable path.
+
+    location is a list ordered by level: country, city, community, building.
+    """
+    parts = [
+        loc.get("name", "")
+        for loc in sorted(obj.get("location") or [], key=lambda x: x.get("level", 0))
+    ]
+    return separator.join(p for p in parts if p)
+
+
 class BayutClient:
-    def __init__(self, api_key=None, timeout=10, max_retries=3):
+    # /property-details is markedly slower than the search endpoints, routinely
+    # over 30 seconds, so it gets its own budget rather than the shared default.
+    SLOW_ENDPOINTS = {"/property-details"}
+    SLOW_TIMEOUT = 60
+
+    def __init__(self, api_key=None, timeout=20, max_retries=3):
         self.api_key = api_key or os.getenv("RAPIDAPI_KEY")
         if not self.api_key:
             raise BayutAPIError(
@@ -42,13 +91,17 @@ class BayutClient:
         """GET a path, retrying on rate limits and transient failures."""
         params = {k: v for k, v in params.items() if v is not None}
         url = f"{BASE_URL}{path}"
+        timeout = max(self.timeout, self.SLOW_TIMEOUT) if path in self.SLOW_ENDPOINTS else self.timeout
 
         for attempt in range(self.max_retries):
             try:
-                r = self.session.get(url, params=params, timeout=self.timeout)
+                r = self.session.get(url, params=params, timeout=timeout)
             except requests.exceptions.Timeout:
                 if attempt == self.max_retries - 1:
-                    raise BayutAPIError(f"Timed out after {self.max_retries} attempts: {path}")
+                    raise BayutAPIError(
+                        f"Timed out after {self.max_retries} attempts: {path} "
+                        f"(timeout={timeout}s). Try a larger timeout=."
+                    )
                 time.sleep(2**attempt)
                 continue
 

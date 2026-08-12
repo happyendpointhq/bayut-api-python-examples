@@ -36,8 +36,12 @@ https://rapidapi.com/happyendpoint/api/uae-real-estate3/
 ```bash
 git clone https://github.com/happyendpointhq/bayut-api-python-examples.git
 cd bayut-api-python-examples
-pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
 ```
+
+Installing with `-e .` puts the `bayut` package on your path, which is what lets
+the example scripts import it. Requires Python 3.9 or newer.
 
 ### 3. Add your key
 
@@ -124,19 +128,92 @@ for prop in result["properties"][:5]:
 
 ## Common location IDs
 
-| Area | externalID |
-|---|---|
-| Dubai (whole emirate) | 1 |
-| Abu Dhabi (whole emirate) | 3 |
-| Palm Jumeirah | 5002 |
-| Dubai Marina | 5003 |
-| JLT (Jumeirah Lake Towers) | 5006 |
-| Business Bay | 5460 |
-| JVC (Jumeirah Village Circle) | 6388 |
-| Downtown Dubai | 6901 |
-| Dubai Hills Estate | 11621 |
+Every ID below was verified against `/autocomplete`. Listing counts are
+approximate and move over time.
 
-Use `/autocomplete` for anywhere else.
+| Area | externalID | Listings |
+|---|---|---|
+| Dubai (whole emirate) | 5002 | ~295,000 |
+| Abu Dhabi (whole emirate) | 6020 | ~19,600 |
+| Jumeirah Village Circle (JVC) | 5416 | ~31,600 |
+| Business Bay | 5093 | ~23,900 |
+| Downtown Dubai | 6901 | ~11,400 |
+| Dubai Marina | 5003 | ~11,100 |
+| Dubai Hills Estate | 8288 | ~7,700 |
+| Jumeirah Lake Towers (JLT) | 5152 | ~7,300 |
+| Palm Jumeirah | 5460 | ~5,700 |
+
+Use `/autocomplete` for anywhere else. A wrong location ID returns a different
+area rather than an error, so it is worth confirming rather than guessing.
+
+---
+
+## Response shape notes
+
+Worth knowing before you write parsing code, because the endpoints are not
+consistent with one another.
+
+**`title` has two shapes.** `/search-property` returns
+`{"title": {"en": "..."}}`, while `/property-details` returns `"title": "..."`
+as a plain string with translations in `title_l1` through `title_l14`. Use
+`title_of()` from this package to read either.
+
+**Agent endpoints use different casing.** The property endpoints use camelCase
+(`externalID`, `completionStatus`). The agent endpoints use snake_case
+(`agent_name_en`, `agency_name_en`) and return a plain list rather than an object
+with a total.
+
+**Transactions are Algolia-shaped.** `/transactions` returns `hits`, `nbHits`,
+and `nbPages` rather than the `properties` and `totalPages` the search endpoints
+use.
+
+**Amenities are nested two levels deep.** `/property-details` returns amenity
+*groups* such as "Health and Fitness", each holding an `amenities` list with the
+actual entries such as "Gym or Health Club". Reading only the group's `text`
+gives you category names, not amenities. Use `amenity_names()`.
+
+**`/property-details` is slow.** It routinely takes over 30 seconds, unlike the
+search endpoints which return in well under a second. The client raises its
+timeout automatically for that call.
+
+---
+
+## Using the API from Claude, Cursor, or another MCP client
+
+RapidAPI exposes a hosted MCP server, so you can query this API from an AI
+assistant without writing any code. Add this to your MCP client configuration
+and replace the placeholder with your RapidAPI key:
+
+```json
+{
+  "mcpServers": {
+    "Bayut UAE Real Estate": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.rapidapi.com",
+        "--header",
+        "x-api-host: uae-real-estate3.p.rapidapi.com",
+        "--header",
+        "x-api-key: YOUR_RAPIDAPI_KEY"
+      ]
+    }
+  }
+}
+```
+
+Config file locations:
+
+| Client | Path |
+|---|---|
+| Claude Desktop (macOS) | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Claude Desktop (Windows) | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` |
+| Claude Code | `.mcp.json` in your project root |
+
+Once connected you can ask questions in plain language, such as "what is the
+median asking price for a 1-bed in Dubai Marina" or "list off-plan projects in
+JVC under 1 million AED", and the assistant will call the endpoints itself.
 
 ---
 
@@ -178,6 +255,19 @@ Email happyendpointhq@gmail.com, or see
 Usually your RapidAPI plan does not cover that endpoint, or the monthly quota is
 used up. The client raises a `BayutAPIError` with that explanation rather than a
 bare stack trace.
+
+### Can I use this API without writing code?
+
+Yes, two ways. Import the [Postman collection](https://github.com/happyendpointhq/bayut-api-postman-collection)
+and click through the endpoints, or connect the RapidAPI MCP server to Claude or
+Cursor and ask questions in plain language. See the MCP section above.
+
+### Why do my search results look like a different area?
+
+Almost always a wrong location ID. The API returns results for whatever ID you
+sent rather than rejecting an unexpected one, so a mistyped ID silently gives you
+another neighbourhood. Confirm with `/autocomplete` first. The table above lists
+verified IDs for the common Dubai areas.
 
 ### Does this cover other UAE property portals?
 

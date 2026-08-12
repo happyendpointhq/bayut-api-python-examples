@@ -16,11 +16,14 @@ from bayut import BayutClient
 
 load_dotenv()
 
+# Location IDs verified against /autocomplete. Do not guess these; a wrong ID
+# silently returns a different area rather than an error.
 AREAS = {
     "Dubai Marina": "5003",
-    "JVC": "6388",
-    "Business Bay": "5460",
+    "JVC": "5416",
+    "Business Bay": "5093",
     "Downtown Dubai": "6901",
+    "JLT": "5152",
 }
 
 

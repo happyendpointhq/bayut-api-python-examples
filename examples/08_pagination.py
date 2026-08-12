@@ -21,7 +21,7 @@ def main():
     properties = list(
         client.iter_all_properties(
             purpose="for-sale",
-            location_id="6388",  # JVC
+            location_id="5416",  # JVC, verified via /autocomplete
             property_type="apartments",
             max_pages=3,
             delay=0.5,

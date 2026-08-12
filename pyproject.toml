@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bayut-api-examples"
+version = "0.1.0"
+description = "Python examples for the Bayut Property Data API by Happy Endpoint"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Happy Endpoint", email = "happyendpointhq@gmail.com" }]
+keywords = ["bayut", "dubai", "uae", "real-estate", "property", "api", "rapidapi"]
+dependencies = ["requests>=2.31,<3", "python-dotenv>=1.0,<2"]
+
+[project.urls]
+Homepage = "https://happyendpoint.com/library/bayut-api"
+Documentation = "https://bayutapi.dev"
+Repository = "https://github.com/happyendpointhq/bayut-api-python-examples"
+
+[tool.setuptools]
+packages = ["bayut"]
