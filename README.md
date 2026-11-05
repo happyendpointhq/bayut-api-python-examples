@@ -247,7 +247,7 @@ transactions are the more honest number. See
 ### Can I get bulk historical data instead of calling the API?
 
 Yes. Happy Endpoint sells bulk Bayut datasets of 100K+ records as a one-off file.
-Email happyendpointhq@gmail.com, or see
+Email hello@happyendpoint.com, or see
 [happyendpoint.com/datasets](https://happyendpoint.com/datasets).
 
 ### Why am I getting a 403?
@@ -312,7 +312,7 @@ RapidAPI with a free tier.
 - Catalogue: [happyendpoint.com/library](https://happyendpoint.com/library)
 - Datasets: [happyendpoint.com/datasets](https://happyendpoint.com/datasets)
 - Documentation: [docs.happyendpoint.com](https://docs.happyendpoint.com)
-- Contact: happyendpointhq@gmail.com
+- Contact: hello@happyendpoint.com
 
 ## Licence
 

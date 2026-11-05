@@ -9,7 +9,7 @@ description = "Python examples for the Bayut Property Data API by Happy Endpoint
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Happy Endpoint", email = "happyendpointhq@gmail.com" }]
+authors = [{ name = "Happy Endpoint", email = "hello@happyendpoint.com" }]
 keywords = ["bayut", "dubai", "uae", "real-estate", "property", "api", "rapidapi"]
 dependencies = ["requests>=2.31,<3", "python-dotenv>=1.0,<2"]
 
